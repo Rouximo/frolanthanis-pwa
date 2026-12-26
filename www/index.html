@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https: http://127.0.0.1:* http://localhost:*; img-src 'self' data:">
+<meta name="theme-color" content="#000000">
+<title>FrolanthanisOS</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body class="fx">
+<header><b id="status">FROLANTHANIS_OS // NODE_ACTIVE</b><button id="drawerBtn" aria-expanded="false" aria-label="System settings and modules">≡ SYS</button></header>
+<nav id="tabs" class="mods" aria-label="Modes"></nav>
+<div id="update" class="banner" hidden>New build waiting. <button id="reload">Reload for update</button></div>
+<main>
+<section id="chat" class="view">
+  <div id="log" role="log" aria-live="polite"></div>
+  <div id="chips" class="row"></div>
+  <form id="composer" class="row"><textarea id="msg" rows="2" aria-label="Message" placeholder="Type a message, or help"></textarea><button>Send</button><button type="button" id="clearChat">Clear</button></form>
+</section>
+<section id="research" class="view" hidden>
+  <form id="rForm" class="grid">
+    <input name="topic" placeholder="Topic or question" aria-label="Topic or question" required>
+    <input name="source" placeholder="Source (title or URL)" aria-label="Source">
+    <textarea name="note" rows="3" placeholder="Note or finding" aria-label="Note" required></textarea>
+    <label>Minutes <input name="minutes" type="number" min="0" max="600" value="10"></label>
+    <button>Save note</button><button type="button" id="breakBtn">Break down question</button>
+  </form>
+  <ol id="breakdown"></ol>
+  <div id="synth"></div>
+</section>
+<section id="study" class="view" hidden>
+  <div class="row"><select id="subject" aria-label="Subject"><option>All</option><option>Physics</option><option>Chemistry</option><option>Biology</option></select><button id="drill">Start drill</button><button id="finish" disabled>Finish and log</button><output id="sTime">00:00</output></div>
+  <article id="card">Choose a subject and start a drill.</article>
+  <div class="row"><button id="reveal" hidden>Show answer</button><button id="right" hidden>I got it</button><button id="wrong" hidden>I missed it</button></div>
+  <details><summary>Add a flashcard</summary><form id="cForm" class="grid"><select name="tag" aria-label="Subject"><option>Physics</option><option>Chemistry</option><option>Biology</option></select><input name="q" placeholder="Question" aria-label="Question" required><input name="a" placeholder="Answer" aria-label="Answer" required><button>Add card</button></form></details>
+</section>
+<section id="exercise" class="view" hidden>
+  <div class="row"><output id="xTime">00:00</output><button id="xToggle">Start timer</button></div>
+  <form id="xForm" class="grid">
+    <input name="name" placeholder="Exercise or drill" aria-label="Exercise" required>
+    <label>Sets <input name="sets" type="number" min="0" value="3"></label>
+    <label>Reps <input name="reps" type="number" min="0" value="10"></label>
+    <label>Minutes <input name="minutes" type="number" min="0" step="0.1" value="10"></label>
+    <label>Effort (RPE 1–10) <input name="rpe" type="number" min="1" max="10" value="6"></label>
+    <button>Log workout</button>
+  </form>
+  <ul id="xList"></ul>
+</section>
+<section id="wiki" class="view" hidden>
+  <form id="wikiForm" class="row"><input id="q" type="search" placeholder="Search Wikipedia" aria-label="Search Wikipedia"><button>Search</button></form>
+  <div id="results" class="row"></div>
+  <article id="article"><p>No entry open. Search, or pick a cached one.</p></article>
+  <button id="insert" disabled>Insert into Current Doc</button>
+  <details><summary>Offline dumps (Kiwix ZIM)</summary><p>This app caches only the entries you open. For a full offline Wikipedia, download a ZIM file from the Kiwix library and open it in the separate Kiwix app, or serve it with <code>kiwix-serve --port=8081 file.zim</code>. FrolanthanisOS does not read ZIM files itself.</p></details>
+</section>
+<section id="progress" class="view" hidden>
+  <pre id="bar"></pre>
+  <div class="row"><select id="range" aria-label="Time range"><option value="7">7D</option><option value="30">30D</option><option value="0">All</option></select></div>
+  <p id="summary"></p>
+  <p id="readout" role="status">Tap a chart to see its values.</p>
+  <div id="charts"></div>
+  <h2>Timeline</h2><ul id="timeline"></ul>
+  <h2>Goals</h2>
+  <form id="goalForm" class="grid">
+    <input id="gTitle" placeholder="Goal or topic" aria-label="Goal or topic" required>
+    <input id="gTag" placeholder="Subject or tag" aria-label="Subject or tag">
+    <label>Target % <input id="gTarget" type="number" min="1" max="100" value="100" required></label>
+    <label>Current % <input id="gPct" type="number" min="0" max="100" value="0" required></label>
+    <select id="gStatus" aria-label="Status"><option>UNSTARTED</option><option>ACTIVE</option><option>COMPLETE</option></select>
+    <button id="gSave">Add goal</button><button type="reset">Clear</button>
+  </form>
+  <ul id="goals"></ul>
+</section>
+<section id="docs" class="view" hidden>
+  <div class="row"><select id="docList" aria-label="Documents"></select><button id="newDoc">New</button><button id="delDoc">Delete</button></div>
+  <input id="docTitle" aria-label="Document title (edit to rename)">
+  <div id="tools" class="row" role="toolbar">
+    <button data-b="h1">H1</button><button data-b="h2">H2</button><button data-c="bold" aria-pressed="false"><b>Bold</b></button><button data-c="italic" aria-pressed="false"><i>Italic</i></button><button data-c="insertUnorderedList" aria-pressed="false">Bullet List</button><button data-b="blockquote">Quote</button><button data-clear>Clear Formatting</button>
+  </div>
+  <div id="ed" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Document body"></div>
+  <div class="row"><span id="count"></span><button id="exHtml">Export .html</button><button id="exJson">Export .json</button><button id="imp">Import .json</button><button id="print">Print / PDF</button><input id="file" type="file" accept=".json,application/json" hidden></div>
+</section>
+</main>
+<button id="fab" aria-expanded="false" aria-pressed="false" aria-label="App switcher. Double tap to lock">◫</button>
+<nav id="menu" class="mods" hidden></nav>
+<dialog id="drawer">
+  <h2>System</h2>
+  <nav class="mods"></nav>
+  <button id="swT">Floating switcher</button><button id="fxT">Screen effects</button>
+  <button id="install" hidden>Install app</button><button id="how">How to install</button>
+  <button id="exAll">Export all data</button>
+  <label>Chat API URL (optional)<input id="api" type="url" placeholder="http://127.0.0.1:5000/chat"></label>
+  <p>If set, unrecognised messages are sent to this address.</p>
+  <p id="quota"></p>
+  <form method="dialog"><button>Close</button></form>
+</dialog>
+<dialog id="howTo"><h2>How to install</h2><p>iPhone or iPad Safari: Share, then Add to Home Screen.</p><p>Android Chrome: menu ⋮, then Install app or Add to Home screen.</p><p>Desktop Chrome or Edge: install icon in the address bar.</p><p>Tor Browser and others without install support: bookmark this page.</p><form method="dialog"><button>Close</button></form></dialog>
+<div id="boot" hidden><pre id="bootText"></pre><small>Tap or press a key to skip</small></div>
+<div id="toast" role="status"></div>
+<script src="app.js"></script>
+<script src="charts.js"></script>
+<script src="modes.js"></script>
+</body>
+</html>
